@@ -1,11 +1,11 @@
 <template>
   <div id="app">
-    <EmailMarketingDashboard />
+    <router-view />
   </div>
 </template>
 
 <script setup>
-import EmailMarketingDashboard from './EmailMarketingDashboard.vue'
+// 路由视图会自动渲染当前路由对应的组件
 </script>
 
 <style>
