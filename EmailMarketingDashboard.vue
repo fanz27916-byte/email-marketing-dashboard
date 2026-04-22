@@ -7,13 +7,54 @@
         <p class="dashboard-subtitle">Monitor your email campaign performance</p>
       </div>
       <div class="header-right">
-        <button class="btn btn-primary">
+        <button class="btn btn-primary" @click="handleNewCampaign">
           <span class="btn-icon">📧</span>
           New Campaign
         </button>
-        <div class="user-profile">
-          <div class="avatar">JD</div>
-          <span class="user-name">John Doe</span>
+        <div class="user-profile" @click="toggleUserMenu" ref="userProfile">
+          <div class="avatar">{{ userInitials }}</div>
+          <span class="user-name">{{ userName }}</span>
+          <svg class="dropdown-icon" :class="{ open: showUserMenu }" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          
+          <!-- User Dropdown Menu -->
+          <div v-if="showUserMenu" class="user-menu" @click.stop>
+            <div class="user-info">
+              <div class="menu-avatar">{{ userInitials }}</div>
+              <div class="menu-user-details">
+                <div class="menu-user-name">{{ userName }}</div>
+                <div class="menu-user-email">{{ userEmail }}</div>
+              </div>
+            </div>
+            <div class="menu-divider"></div>
+            <a href="#" class="menu-item">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" fill="currentColor"/>
+              </svg>
+              <span>My Profile</span>
+            </a>
+            <a href="#" class="menu-item">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 15a3 3 0 100-6 3 3 0 000 6z" fill="currentColor"/>
+                <path d="M19 4H5a2 2 0 00-2 2v12a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zm0 14H5V8h14v10z" fill="currentColor"/>
+              </svg>
+              <span>Account Settings</span>
+            </a>
+            <a href="#" class="menu-item">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" fill="currentColor"/>
+              </svg>
+              <span>Help & Support</span>
+            </a>
+            <div class="menu-divider"></div>
+            <button class="menu-item logout-btn" @click="handleLogout">
+              <svg class="menu-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Log Out</span>
+            </button>
+          </div>
         </div>
       </div>
     </header>
@@ -190,7 +231,11 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { authService } from './src/services/auth'
+
+const router = useRouter()
 
 const campaigns = ref([
   { id: 1, name: 'Welcome Series', date: 'Mar 15, 2024', status: 'active', openRate: '45.2%', clickRate: '18.7%', icon: '👋', color: '#667eea' },
@@ -206,6 +251,81 @@ const segments = ref([
   { id: 3, label: 'New Leads', value: 20, color: '#4facfe' },
   { id: 4, label: 'Inactive', value: 15, color: '#43e97b' }
 ])
+
+// User menu state
+const showUserMenu = ref(false)
+const userProfile = ref(null)
+
+// User data
+const currentUser = ref(null)
+const userName = ref('John Doe')
+const userEmail = ref('john.doe@example.com')
+const userInitials = ref('JD')
+
+// Initialize user data from auth service
+onMounted(() => {
+  let user = authService.getCurrentUser()
+  
+  // If no user is logged in, use mock data for demonstration
+  if (!user) {
+    user = authService.getMockUser()
+    // Store mock user for demo purposes
+    authService.setAuth('demo-token', user)
+  }
+  
+  currentUser.value = user
+  userName.value = user.name || 'User'
+  userEmail.value = user.email || 'user@example.com'
+  userInitials.value = getUserInitials(userName.value)
+  
+  // Close menu when clicking outside
+  document.addEventListener('click', handleClickOutside)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
+})
+
+// Get user initials from name
+const getUserInitials = (name) => {
+  return name
+    .split(' ')
+    .map(word => word.charAt(0))
+    .join('')
+    .toUpperCase()
+    .slice(0, 2)
+}
+
+// Toggle user menu
+const toggleUserMenu = () => {
+  showUserMenu.value = !showUserMenu.value
+}
+
+// Close menu when clicking outside
+const handleClickOutside = (event) => {
+  if (userProfile.value && !userProfile.value.contains(event.target)) {
+    showUserMenu.value = false
+  }
+}
+
+// Handle logout
+const handleLogout = async () => {
+  try {
+    await authService.logout()
+    // Redirect to login page
+    router.push('/login')
+  } catch (error) {
+    console.error('Logout error:', error)
+    // Still redirect to login page even if logout fails
+    router.push('/login')
+  }
+}
+
+// Handle creating new campaign
+const handleNewCampaign = () => {
+  alert('Creating new campaign...')
+  // In a real app, this would open a modal or navigate to campaign creation
+}
 </script>
 
 <style scoped>
@@ -284,6 +404,15 @@ const segments = ref([
   display: flex;
   align-items: center;
   gap: 12px;
+  position: relative;
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.user-profile:hover {
+  background-color: #f7fafc;
 }
 
 .avatar {
@@ -296,6 +425,137 @@ const segments = ref([
   align-items: center;
   justify-content: center;
   font-weight: 600;
+  font-size: 16px;
+}
+
+.user-name {
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.dropdown-icon {
+  width: 20px;
+  height: 20px;
+  color: #718096;
+  transition: transform 0.2s ease;
+}
+
+.dropdown-icon.open {
+  transform: rotate(180deg);
+}
+
+/* User Dropdown Menu */
+.user-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 280px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1), 0 5px 10px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e2e8f0;
+  z-index: 1000;
+  overflow: hidden;
+  animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.menu-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.menu-user-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-user-name {
+  font-weight: 600;
+  color: #2d3748;
+  font-size: 16px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-user-email {
+  font-size: 14px;
+  color: #718096;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-divider {
+  height: 1px;
+  background-color: #e2e8f0;
+  margin: 8px 0;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  color: #4a5568;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+}
+
+.menu-item:hover {
+  background-color: #f7fafc;
+  color: #2d3748;
+}
+
+.menu-item.logout-btn {
+  color: #e53e3e;
+}
+
+.menu-item.logout-btn:hover {
+  background-color: #fed7d7;
+  color: #c53030;
+}
+
+.menu-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
 .user-name {

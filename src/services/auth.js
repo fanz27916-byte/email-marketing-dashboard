@@ -54,6 +54,16 @@ export const authService = {
     return userStr ? JSON.parse(userStr) : null
   },
 
+  // 获取模拟用户数据（用于演示）
+  getMockUser() {
+    return {
+      id: 1,
+      email: 'john.doe@example.com',
+      name: 'John Doe',
+      avatar: 'https://ui-avatars.com/api/?name=John+Doe&background=6366f1&color=fff'
+    }
+  },
+
   // 设置认证信息
   setAuth(token, user) {
     localStorage.setItem('auth_token', token)

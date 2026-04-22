@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logout Function Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        h1 {
+            color: #2d3748;
+            margin-top: 0;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .test-title {
+            color: #4a5568;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .test-title::before {
+            content: "✓";
+            color: #48bb78;
+            font-weight: bold;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+        
+        .feature-list li::before {
+            content: "•";
+            color: #667eea;
+            font-size: 20px;
+            position: absolute;
+            left: 0;
+            top: 4px;
+        }
+        
+        .steps {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .step {
+            margin: 10px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .step::before {
+            content: counter(step);
+            counter-increment: step;
+            position: absolute;
+            left: 0;
+            background: #667eea;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .steps {
+            counter-reset: step;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .status-success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .status-info {
+            background: #bee3f8;
+            color: #2a4365;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+        
+        .btn:hover {
+            background: #5a67d8;
+        }
+        
+        .btn-secondary {
+            background: #718096;
+        }
+        
+        .btn-secondary:hover {
+            background: #4a5568;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✅ 退出登录功能测试</h1>
+        
+        <div class="test-section">
+            <h2 class="test-title">功能概述</h2>
+            <p>已在仪表板页面添加完整的用户退出登录功能，包含：</p>
+            <ul class="feature-list">
+                <li><strong>用户下拉菜单</strong> - 点击头像显示用户菜单</li>
+                <li><strong>用户信息展示</strong> - 显示用户名和邮箱</li>
+                <li><strong>菜单选项</strong> - 个人资料、账户设置、帮助支持</li>
+                <li><strong>退出登录按钮</strong> - 红色高亮显示</li>
+                <li><strong>点击外部关闭</strong> - 点击菜单外部区域自动关闭</li>
+                <li><strong>路由跳转</strong> - 退出后自动跳转到登录页</li>
+                <li><strong>状态清理</strong> - 清除localStorage中的认证信息</li>
+            </ul>
+        </div>
+        
+        <div class="test-section">
+            <h2 class="test-title">技术实现</h2>
+            <div class="code-block">
+// 用户菜单状态管理
+const showUserMenu = ref(false)
+const userProfile = ref(null)
+
+// 用户数据
+const currentUser = ref(null)
+const userName = ref('John Doe')
+const userEmail = ref('john.doe@example.com')
+const userInitials = ref('JD')
+
+// 退出登录处理
+const handleLogout = async () => {
+  try {
+    await authService.logout()
+    // 重定向到登录页面
+    router.push('/login')
+  } catch (error) {
+    console.error('Logout error:', error)
+    // 即使退出失败也重定向到登录页
+    router.push('/login')
+  }
+}
+
+// 点击外部关闭菜单
+const handleClickOutside = (event) => {
+  if (userProfile.value && !userProfile.value.contains(event.target)) {
+    showUserMenu.value = false
+  }
+}
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2 class="test-title">测试步骤</h2>
+            <div class="steps">
+                <div class="step">启动开发服务器：<code>npm run dev</code></div>
+                <div class="step">访问 <a href="http://localhost:3000/login">http://localhost:3000/login</a></div>
+                <div class="step">使用任意邮箱和密码登录（演示模式）</div>
+                <div class="step">登录成功后进入仪表板页面</div>
+                <div class="step">点击右上角用户头像</div>
+                <div class="step">查看下拉菜单中的用户信息</div>
+                <div class="step">点击"Log Out"按钮</div>
+                <div class="step">验证是否跳转回登录页面</div>
+                <div class="step">验证localStorage中的认证信息是否被清除</div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2 class="test-title">文件变更</h2>
+            <p>已修改以下文件：</p>
+            <ul class="feature-list">
+                <li><code>EmailMarketingDashboard.vue</code> <span class="status-badge status-success">已更新</span></li>
+                <li>添加了用户下拉菜单组件</li>
+                <li>集成了Vue Router和认证服务</li>
+                <li>添加了点击外部关闭菜单功能</li>
+                <li>更新了样式以支持下拉菜单</li>
+            </ul>
+            
+            <p>已创建新分支：<code>feature/logout-function</code></p>
+        </div>
+        
+        <div class="test-section">
+            <h2 class="test-title">运行测试</h2>
+            <div class="btn-group">
+                <a href="http://localhost:3000" class="btn" target="_blank">访问仪表板</a>
+                <a href="http://localhost:3000/login" class="btn btn-secondary" target="_blank">访问登录页</a>
+            </div>
+            
+            <p style="margin-top: 20px; color: #4a5568;">
+                注意：首次访问可能需要先登录。使用任意邮箱和密码即可登录（演示模式）。
+            </p>
+        </div>
+        
+        <div class="test-section">
+            <h2 class="test-title">Git提交信息</h2>
+            <div class="code-block">
+feat: add logout functionality to dashboard
+
+- 添加用户下拉菜单组件
+- 实现退出登录功能
+- 集成Vue Router进行页面跳转
+- 添加点击外部关闭菜单功能
+- 更新用户资料显示（从认证服务获取）
+- 添加演示用的模拟用户数据
+- 优化用户界面和交互体验
+            </div>
+        </div>
+    </div>
+</body>
+</html>
